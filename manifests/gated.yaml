@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gated
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gated
+  template:
+    metadata:
+      labels:
+        app: gated
+    spec:
+      initContainers:
+        - name: wait-for-service
+          image: busybox:1.36
+          command: ["sh", "-c"]
+          args:
+            - |
+              until nslookup "gated.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace).svc.cluster.local"; do
+                echo "Waiting for Service gated"
+                sleep 2
+              done
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80

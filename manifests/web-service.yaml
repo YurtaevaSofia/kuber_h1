@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+    - name: nginx
+      port: 80
+      targetPort: nginx
+    - name: multitool
+      port: 8080
+      targetPort: multitool
